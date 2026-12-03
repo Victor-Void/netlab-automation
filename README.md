@@ -1,7 +1,7 @@
 # Lab automation — capture, rebuild and verify EVE-NG network labs
 
-My [network labs](https://github.com/Victor-Void/eve-ng-networking-labs) define ~90 "desired
-results" across 15 topologies — EtherChannel bundled, HSRP active/standby, OSPF FULL, trunks
+My [network labs](https://github.com/Victor-Void/eve-ng-networking-labs) list "desired results"
+for each of 15 topologies — EtherChannel bundled, HSRP active/standby, OSPF FULL, trunks
 carrying the right VLANs. Until now every one of those was checked by eye, by hand, in a
 console, and the proof was a screenshot I never took.
 
@@ -48,7 +48,7 @@ configure it) or SSH, decided per host entry — see [`hosts.example.yaml`](host
 ## Two kinds of check
 
 **Cabling checks are data-driven.** The lab's node/cabling table already exists; from it the
-tool generates "every cabled interface must be `up/up`" for all 11 ports in S1. That catches
+tool generates "every cabled interface must be `up/up`" for all 14 cabled interfaces in S1. That catches
 the boring 80% of breakage — a missed link, a wrong port, a port-channel member that never
 bundled — with nobody writing a test per interface.
 
