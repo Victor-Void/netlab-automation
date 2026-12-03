@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Tests
+        run: python -m pytest
+
+      - name: Verify the lab from recorded output (no lab needed)
+        run: python -m labkit.check --lab s1 --replay --report reports/s1-verify.md
+
+      - name: Ansible syntax
+        run: |
+          ansible-galaxy collection install -r ansible/requirements.yml
+          cd ansible
+          ansible-playbook playbooks/configure.yml --syntax-check
+          ansible-playbook playbooks/verify.yml --syntax-check
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verification-report
+          path: reports/

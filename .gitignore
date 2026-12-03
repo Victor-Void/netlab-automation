@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+# personal lab addressing — copy hosts.example.yaml and keep it local
+hosts.yaml
+.pytest_cache/
+.ruff_cache/

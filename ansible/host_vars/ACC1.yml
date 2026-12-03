@@ -1,0 +1,13 @@
+hostname: ACC1
+role: access
+vlan_names:
+  10: USERS
+  20: VOICE
+  30: SERVERS
+  99: MGMT
+trunk_vlans: "10,20,30,99"
+uplinks: ["Gi0/0", "Gi0/1"]
+stp_mode: rapid-pvst
+host_ports:
+  - {intf: "Gi0/2", desc: "TO-PC1", vlan: 10}
+  - {intf: "Gi0/3", desc: "SPARE (KALI in S2)", vlan: 10}

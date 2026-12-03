@@ -1,0 +1,3 @@
+# runtime — the CLI works without these only in --replay mode
+netmiko>=4.3
+PyYAML>=6.0

@@ -1,0 +1,83 @@
+hostname {{ hostname }}
+!
+ip domain-name lab.local
+username admin privilege 15 secret admin
+!
+vtp mode transparent
+{% for id, name in vlan_names.items() %}
+vlan {{ id }}
+ name {{ name }}
+{% endfor %}
+!
+{% if role == 'core' %}
+{% for member in port_channel.members %}
+interface {{ member }}
+ description {{ port_channel.desc }}
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan {{ trunk_vlans }}
+ switchport nonegotiate
+ channel-group {{ port_channel.id }} mode active
+{% endfor %}
+interface port-channel {{ port_channel.id }}
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan {{ trunk_vlans }}
+{% for link in downlinks %}
+interface {{ link.intf }}
+ description {{ link.desc }}
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan {{ trunk_vlans }}
+ switchport nonegotiate
+{% endfor %}
+!
+spanning-tree mode {{ stp_mode }}
+spanning-tree vlan {{ stp_vlans }} root {{ stp_root }}
+!
+ip routing
+{% if l3.track is defined %}
+track {{ l3.track.id }} interface {{ l3.track.intf }} line-protocol
+{% endif %}
+{% for svig in l3.svigs %}
+interface Vlan{{ svig.vlan }}
+ ip address {{ svig.ip }} {{ svig.mask }}
+ ip ospf {{ l3.ospf_process }} area {{ l3.ospf_area }}
+ standby {{ svig.group }} ip {{ svig.vip }}
+ standby {{ svig.group }} priority {{ svig.priority }}
+ standby {{ svig.group }} preempt
+{% if svig.track is defined %}
+ standby {{ svig.group }} track {{ l3.track.id }} decrement {{ l3.track.decrement }}
+{% endif %}
+{% endfor %}
+router ospf {{ l3.ospf_process }}
+ router-id {{ l3.router_id }}
+{% if l3.dhcp is defined %}
+!
+ip dhcp excluded-address {{ l3.dhcp.excluded }}
+ip dhcp pool {{ l3.dhcp.pool.name }}
+ network {{ l3.dhcp.pool.network }} {{ l3.dhcp.pool.mask }}
+ default-router {{ l3.dhcp.pool.router }}
+ dns-server {{ l3.dhcp.pool.dns }}
+{% endif %}
+{% else %}
+{% for uplink in uplinks %}
+interface {{ uplink }}
+ description UPLINK
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan {{ trunk_vlans }}
+ switchport nonegotiate
+{% endfor %}
+!
+spanning-tree mode {{ stp_mode }}
+{% for port in host_ports %}
+interface {{ port.intf }}
+ description {{ port.desc | default('HOST') }}
+ switchport mode access
+ switchport access vlan {{ port.vlan }}
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+{% endfor %}
+{% endif %}
+end

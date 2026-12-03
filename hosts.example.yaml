@@ -1,0 +1,12 @@
+# Copy to hosts.yaml (gitignored) and edit.
+#
+# Cisco nodes live on the EVE-NG console ports: 32769 + the node's position in
+# the topology, counting from zero. Telnet is used automatically when a port is
+# given, because IOSv has no SSH server until you configure it.
+#
+# Linux nodes (PC1) are reached over SSH on the address EVE gives them.
+CORE1: 192.168.1.50:32769
+CORE2: 192.168.1.50:32770
+ACC1: 192.168.1.50:32773
+ACC2: 192.168.1.50:32774
+PC1: 192.168.1.171

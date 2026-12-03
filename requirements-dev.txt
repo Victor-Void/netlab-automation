@@ -1,0 +1,4 @@
+-r requirements.txt
+ansible-core>=2.16
+pytest>=8.0
+ruff>=0.6

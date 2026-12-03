@@ -1,0 +1,8 @@
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     unassigned      YES unset  up                    up
+GigabitEthernet0/1     unassigned      YES unset  up                    up
+GigabitEthernet0/2     unassigned      YES unset  up                    up
+GigabitEthernet0/3     unassigned      YES unset  up                    up
+Vlan10                 10.10.10.3      YES manual up                    up
+Vlan20                 10.10.20.3      YES manual up                    up
+Vlan30                 10.10.30.3      YES manual up                    up

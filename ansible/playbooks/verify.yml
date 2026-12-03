@@ -1,0 +1,23 @@
+---
+# Assert the lab is in the state the lab guide claims, using the same checks the
+# CLI uses (labkit.check) — one source of assertions, not a second copy in YAML.
+#
+#   ansible-playbook playbooks/verify.yml
+- name: Verify the S1 lab against its desired results
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    lab: s1
+  tasks:
+    - name: Run labkit checks (read-only, show commands only)
+      ansible.builtin.command:
+        cmd: "python3 -m labkit.check --lab {{ lab }} --report reports/{{ lab }}-verify.md"
+        chdir: "{{ playbook_dir }}/../.."
+      register: verify
+      changed_when: false
+      failed_when: verify.rc != 0
+
+    - name: Show the table
+      ansible.builtin.debug:
+        msg: "{{ verify.stdout_lines }}"

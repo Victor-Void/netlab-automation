@@ -1,0 +1,24 @@
+hostname: CORE2
+role: core
+vlan_names:
+  10: USERS
+  20: VOICE
+  30: SERVERS
+  99: MGMT
+trunk_vlans: "10,20,30,99"
+port_channel: {id: 1, members: ["Gi0/0", "Gi0/1"], desc: "Po1 TO-CORE2"}
+downlinks:
+  - {intf: "Gi0/2", desc: "TO-ACC1"}
+  - {intf: "Gi0/3", desc: "TO-ACC2"}
+stp_mode: rapid-pvst
+stp_vlans: "10,20,30"
+stp_root: secondary
+l3:
+  router_id: 2.2.2.2
+  ospf_process: 1
+  ospf_area: 0
+  track: {id: 1, intf: "Gi0/2", decrement: 20}
+  svigs:
+    - {vlan: 10, ip: "10.10.10.3", mask: "255.255.255.0", group: 10, vip: "10.10.10.1", priority: 100, track: true}
+    - {vlan: 20, ip: "10.10.20.3", mask: "255.255.255.0", group: 20, vip: "10.10.20.1", priority: 100}
+    - {vlan: 30, ip: "10.10.30.3", mask: "255.255.255.0", group: 30, vip: "10.10.30.1", priority: 100}

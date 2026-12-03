@@ -1,0 +1,21 @@
+---
+# Push the whole switch config, rendered from host_vars/s1/<node>.yml.
+#
+#   ansible-playbook playbooks/configure.yml --check --diff   # what would change
+#   ansible-playbook playbooks/configure.yml                  # converge
+#
+# cisco.ios.ios_config only sends the lines that are missing, so a second run
+# reports changed=0 — that is the idempotency proof (see README).
+- name: Configure the S1 campus core
+  hosts: s1
+  gather_facts: false
+  tasks:
+    - name: Converge device config to the intent in host_vars
+      cisco.ios.ios_config:
+        src: switch.j2
+        save_when: modified
+      register: applied
+
+    - name: Report per-device outcome
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ 'changed' if applied.changed else 'already converged' }}"
